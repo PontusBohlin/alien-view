@@ -45,4 +45,4 @@ function reset(){cancelAnimationFrame(id);last=-100;waves=[];c.clearRect(0,0,w,h
 new ResizeObserver(()=>{w=root.clientWidth;h=root.clientHeight;let d=Math.min(devicePixelRatio,2);a.width=w*d;a.height=h*d;c.setTransform(d,0,0,d,0,0);reset()}).observe(root);new IntersectionObserver(([e])=>{visible=e.isIntersecting;reset()}).observe(root);motion.addEventListener('change',reset);
 root.onpointermove=e=>{goal=(e.clientX-root.getBoundingClientRect().left)/w;active=true};root.onpointerleave=()=>active=false;
 btn.onclick=e=>{let u=e.detail?(e.clientX-root.getBoundingClientRect().left)/w:.5;if(!motion.matches)waves=[...waves.slice(-3),{u,time:performance.now()}];btn.textContent='Signal skickad ✦';clearTimeout(timer);timer=setTimeout(()=>btn.textContent='Sänd ljuspuls',1650)}
-})();</script></html>
+})();</script><script src="energy.js?v=1"></script></html>
