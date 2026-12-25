@@ -1,0 +1,22 @@
+(()=>{
+const still=matchMedia('(prefers-reduced-motion: reduce)'), sky=document.createElement('canvas'),s=sky.getContext('2d'),{sin,cos,PI}=Math;
+sky.className='starlight';sky.setAttribute('aria-hidden','true');document.body.append(sky);
+let dots=[],last=-100,frame;
+function resize(){sky.width=innerWidth;sky.height=innerHeight;dots=Array.from({length:innerWidth*innerHeight/1450},(_,i)=>[Math.random()*innerWidth,Math.random()*innerHeight,i%37?Math.random()+.55:2]);restart()}
+function stars(t){s.clearRect(0,0,sky.width,sky.height);dots.forEach(([x,y,r],i)=>{let a=.31+.23*sin(i+t*(.5+r*.4));s.globalAlpha=a;s.fillStyle=i%4?'#d9faff':'#6dffdb';s.fillRect(x,y,r,r);if(r===2){s.globalAlpha=a*.55;s.fillRect(x-3,y+.5,8,1);s.fillRect(x+.5,y-3,1,8)}})}
+const labels=document.documentElement.lang==='sv'?['Venus över bergen','En jämn passage över himlen','En meteor med ett kort ljusspår','Norrsken över skogen','En väderballong med instrument','Tre knackningar vid en stuga']:['Venus above the mountains','A steady pass across the sky','A meteor with a short trail','Aurora above the forest','Weather balloon with instruments','Three knocks at a cabin'];
+const visible=new Set(),observer=new IntersectionObserver(entries=>entries.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target)));
+function paint(canvas,t){let c=canvas.getContext('2d'),i=canvas.idx;c.setTransform(2,0,0,2,0,0);let g=c.createLinearGradient(0,0,0,160);g.addColorStop(0,['#0f183f','#020a1d','#080721','#050f22','#152f57','#08122b'][i]);g.addColorStop(.74,['#ff9974','#226584','#67568f','#17706e','#83c5d4','#305675'][i]);g.addColorStop(1,'#ffcb94');c.fillStyle=g;c.fillRect(0,0,320,160);
+function ball(x,y,r,color){c.beginPath();c.arc(x,y,r,0,PI*2);c.fillStyle=color;c.fill()}
+function light(x,y,r){c.shadowColor='#fffac5';c.shadowBlur=18;ball(x,y,r*1.9,'#ffeba955');ball(x,y,r,'white');c.shadowBlur=0}
+for(let n=0;n<115;n++)ball((n*107.83)%320,((n+8)**2*1.98)%107,.25+n%7*.103,`rgba(230,255,255,${.48+.25*sin(n+t)})`);
+if(i===0){light(202,60,3.2+.45*sin(t*2));c.fillStyle='#fffa';c.fillRect(201.5,49,1,22);c.fillRect(193,59.5,18,1)}
+if(i===1){let u=(t/9+.14)%1;light(12+u*296,87-u*60,2.7)}
+if(i===2){let u=(t*.44+.21)%1,x=286-u*220,y=13+u*91;g=c.createLinearGradient(x,y,x+103,y-43);g.addColorStop(0,'#fffada');g.addColorStop(1,'#f2966a00');c.strokeStyle=g;c.lineWidth=2.7;c.beginPath();c.moveTo(x,y);c.lineTo(x+103,y-43);c.stroke();light(x,y,3.4)}
+if(i===3)for(let x=0;x<320;x++){let y=65+20*sin(x*.028+t)+9*cos(x*.055-t*.7);g=c.createLinearGradient(x,y-75,x,y);g.addColorStop(0,'#bd65ff00');g.addColorStop(.55,'#37d4f577');g.addColorStop(.96,'#62ffbfdd');g.addColorStop(1,'#52ffd400');c.fillStyle=g;c.fillRect(x,y-75,1,75)}
+if(i===4){let x=160+25*sin(.55*t),y=44+6*sin(t);g=c.createRadialGradient(x-9,y-9,1,x,y,23);g.addColorStop(0,'#fffaf1');g.addColorStop(1,'#97a3c0');ball(x,y,22,g);c.fillStyle='#202e42';c.fillRect(x,y+21,1,30);c.fillRect(x-4,y+50,9,7)}
+for(let j=0;j<3;j++){c.fillStyle=['#233453','#112336','#050e19'][j];c.beginPath();c.moveTo(0,160);for(let x=0;x<=320;x+=2){let y=111+j*15+11*sin(x*.03+j+i)+4*sin(.141*x)+2*sin(x*11);c.lineTo(x,y);if(j===2&&x%6===0){c.lineTo(x+3,y-5-12*(1+sin(x)));c.lineTo(x+6,y)}}c.lineTo(320,160);c.fill()}
+if(i===5){c.fillStyle='#0a101d';c.fillRect(119,87,82,57);c.beginPath();c.moveTo(104,92);c.lineTo(161,49);c.lineTo(216,92);c.fill();c.fillStyle='#ffba61';c.fillRect(134,100,17,17);c.fillStyle='#4a3440';c.fillRect(170,99,19,42);for(let k=0;k<3;k++){let u=((t+2.6)%4-k*.53);if(u<0||u>2)continue;c.strokeStyle=`rgba(255,215,146,${1-u/2})`;c.lineWidth=2;c.beginPath();c.arc(181,113,13+u*39,-.9,.9);c.stroke()}}}
+const views=[...document.querySelectorAll('#guide article')].map((row,i)=>{let a=document.createElement('canvas');a.className='example';a.width=640;a.height=320;a.idx=i;a.setAttribute('role','img');a.setAttribute('aria-label',labels[i]);row.append(a);observer.observe(a);return a});
+function draw(ms){if(ms-last>60){last=ms;stars(ms/1000);visible.forEach(a=>paint(a,ms/1000))}frame=requestAnimationFrame(draw)}function restart(){cancelAnimationFrame(frame);stars(0);views.forEach(a=>paint(a,1));if(!still.matches)frame=requestAnimationFrame(draw)}still.addEventListener('change',restart);addEventListener('resize',resize);resize()
+})();
